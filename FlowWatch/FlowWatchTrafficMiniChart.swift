@@ -56,17 +56,19 @@ struct FlowWatchTrafficMiniChart: View {
                     }
                 } else {
                     let rows = 9
+                    let centerRow = rows / 2
                     for row in 0..<rows {
-                        let centerDistance = abs(Double(row) - 4)
-                        let upper = row < 4
-                        let value = upper ? down : up
+                        let centerDistance = Double(abs(row - centerRow))
+                        let isUploadRow = row <= centerRow
+                        let value = isUploadRow ? up : down
+                        let color = isUploadRow ? FlowWatchPalette.upload : FlowWatchPalette.download
                         let extent = value > 0 ? max(0.6, sqrt(value / maximum) * 4) : 0
                         let isFilled = value > 0 && centerDistance <= extent
                         let radius: CGFloat = isHovered ? 1.8 : 1.3
                         let x = CGFloat(index) * pitch + pitch / 2
                         let y = CGFloat(row) * max(size.height - 6, 0) / 8 + 3
                         context.fill(Path(ellipseIn: CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)),
-                                     with: .color(isFilled ? (upper ? FlowWatchPalette.download : FlowWatchPalette.upload).opacity(emphasis * 0.8) : FlowWatchPalette.ink.opacity(0.07)))
+                                     with: .color(isFilled ? color.opacity(emphasis * 0.8) : FlowWatchPalette.ink.opacity(0.07)))
                     }
                 }
             }
